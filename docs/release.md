@@ -82,4 +82,4 @@ Flush the frontend queue on a Vim mode change, wake the host pump and make match
 
 ### How it was verified
 
-No visible change to the UI. The real frontend queue regression failed before the fix and passed after it. Include [timing evidence and checks](validation.md), the keyboard interaction recording and a link to the independently maintained plugin. Link the accepted bug with the actual issue number. Check the upstream PR template again before submission.
+No visible change to the UI. The frontend queue regression failed before the fix and passed after it. Under nested Niri with Fcitx5 and Wanxiang, median time from synthetic key launch to Rime write request fell from 630 to 11.5 ms (20 samples each). After 308 seconds idle with Luna Pinyin it fell from 2597 to 39 ms (one sample each). Back-to-back input can still beat the asynchronous notification. Include [timing evidence and checks](validation.md), the keyboard interaction recording and a link to the independently maintained plugin. Link the accepted bug with the actual issue number. Check the upstream PR template again before submission.
