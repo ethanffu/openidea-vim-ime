@@ -1,6 +1,6 @@
 # Release runbook for v0.1.0
 
-The release and both proposed pull requests are drafts. Local packages are unsigned. Obtain separate authorization for signing keys, repositories, forks, pushes, tags, uploads, releases, issues, comments, PRs and merges. Do not publish before the desktop checks in [validation.md](validation.md) pass.
+The `v0.1.0` release and `openidea-plugins` registry pull request are still drafts; the upstream host bug report and fix PR are linked below. Local packages are unsigned. Obtain separate authorization for signing keys, repositories, forks, pushes, tags, uploads, releases, issues, comments, PRs and merges. Do not publish before the desktop checks in [validation.md](validation.md) pass.
 
 ## Release notes
 
@@ -68,18 +68,7 @@ Attach the final signed digest, CLI output, CI link and verified desktop results
 
 ## Independent OpenIDEA follow-up
 
-Search existing issues before posting. Use the bug form for reproducible delivery latency. A new API for focus identity or ordering is a separate feature request that needs acceptance and a `planned` label. Do not reopen [#2085](https://github.com/l0ng-ai/openidea/issues/2085) as a new API request.
+- Bug issue: [l0ng-ai/openidea#10150](https://github.com/l0ng-ai/openidea/issues/10150) — Vim input-mode events arrive after subsequent commands due to event batching
+- Host fix PR: [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151) — `fix(plugins): deliver Vim mode changes without waiting for event batches`
 
-**Bug title** — Vim input-mode events arrive after subsequent commands
-
-Enable Vim in a clean project, subscribe to input-mode-changed, type in Insert and press Esc followed by dd. Record when the frontend posts the notification. On 0.1.60 the key sequence finishes before the notification reaches IPC. Expect prompt delivery even on first use or after idle. Include the version, platform and measurements from the validation notes.
-
-**PR title** — fix(plugins): deliver Vim mode changes without waiting for event batches
-
-### What and why
-
-Flush the frontend queue on a Vim mode change, wake the host pump and make matching queues immediately eligible. Keep sequential mode handlers from cancelling a state save already in progress. Other event kinds retain the existing scheduling policy. No SDK or WIT change.
-
-### How it was verified
-
-No visible change to the UI. The frontend queue regression failed before the fix and passed after it. Under nested Niri with Fcitx5 and Wanxiang, median time from synthetic key launch to Rime write request fell from 630 to 11.5 ms (20 samples each). After 308 seconds idle with Luna Pinyin it fell from 2597 to 39 ms (one sample each). Back-to-back input can still beat the asynchronous notification. Include [timing evidence and checks](validation.md), the keyboard interaction recording and a link to the independently maintained plugin. Link the accepted bug with the actual issue number. Check the upstream PR template again before submission.
+A new API for focus identity or ordering remains a separate feature request that would need upstream acceptance and a `planned` label. Do not reopen [#2085](https://github.com/l0ng-ai/openidea/issues/2085) as a new API request.
