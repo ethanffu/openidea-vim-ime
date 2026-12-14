@@ -4,7 +4,7 @@
 
 [English](README.md) · [验证记录](docs/validation.md) · [发布流程](docs/release.md)
 
-**0.1.0 实验性开发预览版。**尚未发布正式签名包，也尚未上架 `l0ng-ai/openidea-plugins`。面向 x86-64 Linux、Niri/Wayland、Fcitx5 和 Rime，目标为本地 OpenIDEA 0.1.60（插件 API 1.23）。原版 OpenIDEA 前端通常会将模式事件暂存约 500 毫秒，空闲插件还可能再等两秒（见 [Issue #10150](https://github.com/l0ng-ai/openidea/issues/10150)），按 Esc 后立即输入 `dd` 仍可能被输入法拦截。原版可以加载插件，但建议搭配包含独立低延迟宿主修复的 OpenIDEA 版本（见 [PR #10151](https://github.com/l0ng-ai/openidea/pull/10151)，等待上游审查与合并）以获得良好响应。无法保证所有按键都及时生效。
+**0.1.0 实验性开发预览版。**尚未发布正式签名包，也尚未上架 `l0ng-ai/openidea-plugins`。面向 x86-64 Linux、Niri/Wayland、Fcitx5 和 Rime，目标为本地 OpenIDEA 0.1.60（插件 API 1.23）。OpenIDEA 0.1.60 前端通常会将模式事件暂存约 500 毫秒，空闲插件还可能再等两秒（见 [Issue #10150](https://github.com/l0ng-ai/openidea/issues/10150)），按 Esc 后立即输入 `dd` 仍可能被输入法拦截。OpenIDEA 0.1.60 可以加载插件，低延迟宿主修复（[PR #10151](https://github.com/l0ng-ai/openidea/pull/10151)）已合并至上游 `main`（`6f68edcb`），将随后续 Nightly 及正式发行版提供；建议使用包含该修复的 OpenIDEA 版本以获得良好响应。无法保证所有按键都及时生效。
 
 ## 行为
 
@@ -34,7 +34,7 @@ scripts/local install
 
 ## 可选高级流程：运行打补丁的 Linux 桌面版
 
-本节仅用于测试包含 `input-mode-changed` 低延迟投递修复的**独立 OpenIDEA 源码目录**（见 [l0ng-ai/openidea#10150](https://github.com/l0ng-ai/openidea/issues/10150) 与 [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151)）。插件包和官方发行版目前都不包含此修复，用未打补丁的源码构建仍会存在批处理延迟。按宿主的 Linux 构建要求准备环境，用 pnpm 安装锁定的依赖，确认 PATH 包含 Python 3、pnpm 和插件 CLI。按上文安装辅助程序后，将 `OPENIDEA_HOST` 指向打过补丁的 OpenIDEA 源码目录（默认为 `../openidea-vim-ime-host`），并在插件目录执行以下命令。
+本节仅用于在包含修复的官方发行版发布前，测试带有 `input-mode-changed` 低延迟投递修复的**独立 OpenIDEA 源码目录**（见 [l0ng-ai/openidea#10150](https://github.com/l0ng-ai/openidea/issues/10150)，已通过 [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151) 合并至上游 `main` 提交 `6f68edcb`）。OpenIDEA 0.1.60 仍会存在批处理延迟。按宿主的 Linux 构建要求准备环境，用 pnpm 安装锁定的依赖，确认 PATH 包含 Python 3、pnpm 和插件 CLI。按上文安装辅助程序后，将 `OPENIDEA_HOST` 指向包含 `#10151` 的 OpenIDEA 源码目录（默认为 `../openidea-vim-ime-host`），并在插件目录执行以下命令。
 
 ```sh
 export OPENIDEA_HOST="/path/to/patched-openidea"

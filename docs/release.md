@@ -1,6 +1,6 @@
 # Release runbook for v0.1.0
 
-The `v0.1.0` release and `openidea-plugins` registry pull request are still drafts; the upstream host bug report and fix PR are linked below. Local packages are unsigned. Obtain separate authorization for signing keys, repositories, forks, pushes, tags, uploads, releases, issues, comments, PRs and merges. Do not publish before the desktop checks in [validation.md](validation.md) pass.
+The `v0.1.0` release and `openidea-plugins` registry pull request are still drafts; the upstream host bug report and merged fix PR are linked below. Local packages are unsigned. Obtain separate authorization for signing keys, repositories, forks, pushes, tags, uploads, releases, issues, comments, PRs and merges. Do not publish before the desktop checks in [validation.md](validation.md) pass.
 
 ## Release notes
 
@@ -68,7 +68,7 @@ Attach the final signed digest, CLI output, CI link and verified desktop results
 
 ## Independent OpenIDEA follow-up
 
-- Bug issue: [l0ng-ai/openidea#10150](https://github.com/l0ng-ai/openidea/issues/10150) — Vim input-mode events arrive after subsequent commands due to event batching
-- Host fix PR: [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151) — `fix(plugins): deliver Vim mode changes without waiting for event batches`
+- Bug issue: [l0ng-ai/openidea#10150](https://github.com/l0ng-ai/openidea/issues/10150) (closed) — Vim input-mode events arrive after subsequent commands due to event batching
+- Host fix PR: [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151) (merged into `main` as `6f68edcb`) — `fix(plugins): deliver Vim mode changes without waiting for event batches`
 
 A new API for focus identity or ordering remains a separate feature request that would need upstream acceptance and a `planned` label. Do not reopen [#2085](https://github.com/l0ng-ai/openidea/issues/2085) as a new API request.
