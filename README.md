@@ -32,6 +32,21 @@ For an independently distributed release, run `sha256sum -c SHA256SUMS` in the d
 
 **Update** by rebuilding both components and reloading Plugins, or replacing both release artifacts. Review any changed executable pin. **Remove** a linked build with `scripts/local uninstall` before deleting the checkout. For a package, uninstall in Plugins and remove only the helper you installed. Reload Plugins or restart. If needed, toggle Rime back manually.
 
+## Optional low-latency Linux desktop
+
+The fix lives in a **separate OpenIDEA checkout** on `fix/low-latency-input-mode` (local commit `3e15e25`, base `385c083`). It is not part of the plugin package or a published OpenIDEA release. A stock checkout will still batch events. Follow the host's Linux build prerequisites, install its locked pnpm dependencies and put Python 3, pnpm and the plugin CLI on PATH. After installing the helper above, run from the plugin checkout:
+
+```sh
+export OPENIDEA_HOST="$HOME/Projects/openidea-vim-ime-host"
+scripts/desktop build
+scripts/desktop install
+~/.local/bin/openidea-vim-ime-dev
+```
+
+Use `scripts/desktop install --reuse-grant` **instead of the first install** to carry over an existing approval for this exact linked checkout and helper, including its original binary pin. Otherwise approve the plugin in Settings. Never approve an unfamiliar binary. Only a new WebKit profile is seeded with Vim enabled. Existing settings and grants are preserved.
+
+The launcher runs `target/desktop/openidea` with embedded web assets, a separate application ID (`ai.l0ng.openidea.vimime`) and isolated settings, plugins and history. It redirects the scheduler service file and disables service management. It needs no frontend server. Keep this checkout and the helper. Both applications can run at once. Avoid editing the same document concurrently. Use `/usr/bin/openidea` to return to stock. Close the separate app before rebuilding or running `scripts/desktop uninstall`. Uninstall removes its CLI link and owned launcher and keeps the profile and local binary. The stock installation and shared helper have their own uninstall procedure above.
+
 ## Trust and limitations
 
 | Capability | Use |

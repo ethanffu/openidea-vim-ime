@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Build and run the separately patched Linux desktop with its own profile."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+HOST = Path(os.environ.get("OPENIDEA_HOST", ROOT.with_name("openidea-vim-ime-host")))
+APP = "ai.l0ng.openidea.vimime"
+DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+PROFILE = DATA / APP
+BIN = Path.home() / ".local/bin"
+HELPER = BIN / "openidea-vim-ime"
+LAUNCHER = BIN / "openidea-vim-ime-dev"
+EXE = ROOT / "target/desktop/openidea"
+CAPS = {"events", "events.input", "storage", "process:openidea-vim-ime"}
+
+
+def build():
+    # Embed the workbench. No dev server or debug automation bridge.
+    subprocess.run(["pnpm", "build"], cwd=HOST, check=True)
+    env = dict(os.environ, TAURI_CONFIG=json.dumps({
+        "identifier": APP, "productName": "OpenIDEA Vim IME", "build": {"devUrl": None}
+    }, separators=(",", ":")), CARGO_PROFILE_RELEASE_LTO="false",
+        CARGO_PROFILE_RELEASE_OPT_LEVEL="1", CARGO_TARGET_DIR=str(HOST / "target"))
+    subprocess.run(["cargo", "build", "--release", "--locked", "-j4", "-p", "openidea",
+                    "--bin", "openidea", "--features", "tauri/custom-protocol"],
+                   cwd=HOST, env=env, check=True)
+    EXE.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=EXE.parent) as tmp:
+        binary = Path(tmp) / "openidea"
+        shutil.copy2(HOST / "target/release/openidea", binary)
+        binary.replace(EXE)
+
+
+def seed_vim():
+    # WebKitGTK stores DOM strings as UTF-16LE. Never edit an existing database.
+    db = PROFILE / "localstorage/tauri_localhost_0.localstorage"
+    db.parent.mkdir(parents=True, exist_ok=True)
+    if db.exists():
+        return
+    with tempfile.TemporaryDirectory(dir=db.parent) as tmp:
+        new = Path(tmp) / db.name
+        conn = sqlite3.connect(new)
+        try:
+            with conn:
+                conn.execute("CREATE TABLE ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, "
+                             "value BLOB NOT NULL ON CONFLICT FAIL)")
+                conn.execute("INSERT INTO ItemTable VALUES (?, ?)", (
+                    "openidea.vim.v1", '{"enabled":true,"handlers":{}}'.encode("utf-16le")))
+        finally:
+            conn.close()
+        os.link(new, db)
+
+
+def reuse_grant():
+    # Preserve the original host's binary pin. The host validates it again on use.
+    dest = PROFILE / "plugins/grants.json"
+    if dest.exists():
+        return
+    source = DATA / "ai.l0ng.openidea/plugins/grants.json"
+    ledger = json.loads(source.read_text())
+    if ledger["format"] != 1:
+        sys.exit("Unsupported grant format")
+    matches = []
+    for subject, grant in ledger["grants"]:
+        if (subject == {"kind": "path", "value": str(ROOT)}
+                and grant["pluginId"] == "upand0wn.vim-ime" and grant["confirmed"]
+                and set(grant["granted"]) == CAPS
+                and grant["binaries"]["process:openidea-vim-ime"]["path"] == str(HELPER)):
+            matches.append([subject, grant])
+    if len(matches) != 1:
+        sys.exit("No matching approval. Install without --reuse-grant and review in Plugins.")
+    with dest.open("x") as f:
+        json.dump({"format": 1, "migrated": True, "grants": matches}, f)
+
+
+def link(command):
+    subprocess.run(["openidea-plugin", command, "."], cwd=ROOT, check=True,
+                   env=dict(os.environ, OPENIDEA_PLUGINS_DIR=str(PROFILE / "plugins")))
+
+
+def installed():
+    return LAUNCHER.is_symlink() and LAUNCHER.readlink() == Path(__file__).resolve()
+
+
+def launch(args):
+    for name in ("CONFIG", "DATA", "LOCAL_DATA", "LOG", "PLUGINS"):
+        os.environ.pop(f"OPENIDEA_{name}_DIR", None)
+    os.environ.pop("OPENIDEA_TRUSTED_ROOT", None)
+    # The upstream scheduler otherwise uses the same systemd unit for both builds.
+    os.environ["OPENIDEA_BOOT_SERVICE_DIR"] = str(PROFILE / "services")
+    os.environ["OPENIDEA_DISABLE_OS_SERVICE_CALLS"] = "1"
+    os.environ["PATH"] = f"{BIN}:{os.environ['PATH']}"
+    os.execv(EXE, [str(EXE), *args])
+
+
+def main():
+    if Path(sys.argv[0]).name == LAUNCHER.name:
+        launch(sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("build", "install", "uninstall"))
+    parser.add_argument("--reuse-grant", action="store_true")
+    args = parser.parse_args()
+    if args.command == "build":
+        build()
+    elif args.command == "install":
+        if not os.access(EXE, os.X_OK) or not os.access(HELPER, os.X_OK):
+            sys.exit("Build the desktop and install the helper first")
+        if os.path.lexists(LAUNCHER) and not installed():
+            sys.exit("Launcher path already in use")
+        subprocess.run(["openidea-plugin", "check"], cwd=ROOT, check=True)
+        link("link")
+        seed_vim()
+        if args.reuse_grant:
+            reuse_grant()
+        if not installed():
+            LAUNCHER.symlink_to(Path(__file__).resolve())
+    else:
+        link("unlink")
+        if installed():
+            LAUNCHER.unlink()
+
+
+if __name__ == "__main__":
+    main()

@@ -32,6 +32,21 @@ scripts/local install
 
 **更新**时重新构建两个组件并刷新插件，或同时更换两个发行文件。核对可执行文件变更后的授权。**卸载**链接版时先执行 `scripts/local uninstall`，再移除源码目录。发行版在插件设置中卸载，仅删除自己安装的辅助程序。刷新插件或重启，必要时手动恢复 Rime 状态。
 
+## 可选的 Linux 低延迟桌面版
+
+补丁在**独立 OpenIDEA 源码目录**的 `fix/low-latency-input-mode` 分支上，本地提交为 `3e15e25`，基线为 `385c083`。插件包和官方发行版都不包含此补丁，用未打补丁的源码构建仍会延迟。按宿主的 Linux 构建要求准备环境，用 pnpm 安装锁定的依赖，确认 PATH 包含 Python 3、pnpm 和插件 CLI。按上文安装辅助程序后，在插件目录执行以下命令。
+
+```sh
+export OPENIDEA_HOST="$HOME/Projects/openidea-vim-ime-host"
+scripts/desktop build
+scripts/desktop install
+~/.local/bin/openidea-vim-ime-dev
+```
+
+若已授权同一源码目录及辅助程序，可在**首次安装时**改用 `scripts/desktop install --reuse-grant`，沿用原有授权和二进制哈希。否则请在设置中核对并批准插件。不要授权陌生程序。仅为全新的 WebKit 配置开启 Vim，保留已有设置及授权。
+
+启动器运行内嵌前端的 `target/desktop/openidea`，使用独立应用 ID `ai.l0ng.openidea.vimime`，配置、插件和历史均分开存储。调度服务文件重定向到独立目录，禁用系统服务管理。无需前端服务器。请保留源码目录和辅助程序。两版可以同时运行，避免同时编辑同一文档。执行 `/usr/bin/openidea` 可回到原版。重新构建或执行 `scripts/desktop uninstall` 前请关闭独立版。卸载仅移除独立版的插件链接和本项目创建的启动器，保留配置和本地二进制。原版插件与共用辅助程序按上文单独卸载。
+
 ## 权限与限制
 
 | 权限 | 用途 |

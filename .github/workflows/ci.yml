@@ -20,6 +20,7 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
       - run: scripts/build
+      - run: python3 tests/desktop.py
       - name: Exercise isolated installation
         run: |
           export OPENIDEA_PLUGINS_DIR="$RUNNER_TEMP/plugins" BINDIR="$RUNNER_TEMP/bin"
