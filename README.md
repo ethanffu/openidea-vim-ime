@@ -4,7 +4,7 @@ Automatic input method switching for OpenIDEA Vim mode.
 
 [简体中文](README.zh-CN.md) · [Validation](docs/validation.md) · [Release process](docs/release.md)
 
-**0.1.0, experimental.** Targets local OpenIDEA 0.1.60 (plugin API 1.23) on x86-64 Linux, Niri/Wayland, Fcitx5 and Rime. Stock OpenIDEA batches mode events for about 500 ms and may wait another two seconds for idle plugins. Fast commands such as Esc followed by dd can reach the IME first. The separate host fix is optional for loading and important for responsiveness. No claim of lossless keystrokes.
+**0.1.0, experimental development preview.** Not yet formally released as a signed package or listed in `l0ng-ai/openidea-plugins`. Targets local OpenIDEA 0.1.60 (plugin API 1.23) on x86-64 Linux, Niri/Wayland, Fcitx5 and Rime. Stock OpenIDEA batches mode events for about 500 ms and may wait another two seconds for idle plugins, so fast commands such as Esc followed by `dd` can reach the IME first. Stock OpenIDEA can load the plugin, but an OpenIDEA build containing the separate low-latency host fix (pending upstream review) is strongly recommended for responsiveness. No claim of lossless keystrokes.
 
 ## Behavior
 
@@ -32,12 +32,12 @@ For an independently distributed release, run `sha256sum -c SHA256SUMS` in the d
 
 **Update** by rebuilding both components and reloading Plugins, or replacing both release artifacts. Review any changed executable pin. **Remove** a linked build with `scripts/local uninstall` before deleting the checkout. For a package, uninstall in Plugins and remove only the helper you installed. Reload Plugins or restart. If needed, toggle Rime back manually.
 
-## Optional low-latency Linux desktop
+## Optional advanced workflow: patched Linux desktop
 
-The fix lives in a **separate OpenIDEA checkout** on `fix/low-latency-input-mode` (local commit `3e15e25`, base `385c083`). It is not part of the plugin package or a published OpenIDEA release. A stock checkout will still batch events. Follow the host's Linux build prerequisites, install its locked pnpm dependencies and put Python 3, pnpm and the plugin CLI on PATH. After installing the helper above, run from the plugin checkout:
+This workflow is only for testing a **separate patched OpenIDEA checkout** that delivers `input-mode-changed` events without waiting for event batches. The host fix is not part of this plugin package or a published OpenIDEA release yet; a stock OpenIDEA checkout will still batch events. Follow OpenIDEA's Linux build prerequisites, install its locked pnpm dependencies and put Python 3, pnpm and the plugin CLI on PATH. After installing the helper above, point `OPENIDEA_HOST` at the patched OpenIDEA checkout (default: `../openidea-vim-ime-host`) and run from the plugin checkout:
 
 ```sh
-export OPENIDEA_HOST="$HOME/Projects/openidea-vim-ime-host"
+export OPENIDEA_HOST="/path/to/patched-openidea"
 scripts/desktop build
 scripts/desktop install
 ~/.local/bin/openidea-vim-ime-dev

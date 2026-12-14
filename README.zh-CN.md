@@ -4,7 +4,7 @@
 
 [English](README.md) · [验证记录](docs/validation.md) · [发布流程](docs/release.md)
 
-**0.1.0 实验版**面向 x86-64 Linux、Niri/Wayland、Fcitx5 和 Rime，目标为本地 OpenIDEA 0.1.60（插件 API 1.23）。原版前端通常会将模式事件暂存约 500 毫秒，空闲插件还可能再等两秒。按 Esc 后立即输入 dd 仍可能被输入法拦截。原版可以加载插件，独立宿主补丁用于缩短延迟。无法保证所有按键都及时生效。
+**0.1.0 实验性开发预览版。**尚未发布正式签名包，也尚未上架 `l0ng-ai/openidea-plugins`。面向 x86-64 Linux、Niri/Wayland、Fcitx5 和 Rime，目标为本地 OpenIDEA 0.1.60（插件 API 1.23）。原版 OpenIDEA 前端通常会将模式事件暂存约 500 毫秒，空闲插件还可能再等两秒，按 Esc 后立即输入 `dd` 仍可能被输入法拦截。原版可以加载插件，但建议搭配包含独立低延迟宿主修复的 OpenIDEA 版本（上游修复尚未合并）以获得良好响应。无法保证所有按键都及时生效。
 
 ## 行为
 
@@ -32,12 +32,12 @@ scripts/local install
 
 **更新**时重新构建两个组件并刷新插件，或同时更换两个发行文件。核对可执行文件变更后的授权。**卸载**链接版时先执行 `scripts/local uninstall`，再移除源码目录。发行版在插件设置中卸载，仅删除自己安装的辅助程序。刷新插件或重启，必要时手动恢复 Rime 状态。
 
-## 可选的 Linux 低延迟桌面版
+## 可选高级流程：运行打补丁的 Linux 桌面版
 
-补丁在**独立 OpenIDEA 源码目录**的 `fix/low-latency-input-mode` 分支上，本地提交为 `3e15e25`，基线为 `385c083`。插件包和官方发行版都不包含此补丁，用未打补丁的源码构建仍会延迟。按宿主的 Linux 构建要求准备环境，用 pnpm 安装锁定的依赖，确认 PATH 包含 Python 3、pnpm 和插件 CLI。按上文安装辅助程序后，在插件目录执行以下命令。
+本节仅用于测试包含 `input-mode-changed` 低延迟投递修复的**独立 OpenIDEA 源码目录**。插件包和官方发行版目前都不包含此修复，用未打补丁的源码构建仍会存在批处理延迟。按宿主的 Linux 构建要求准备环境，用 pnpm 安装锁定的依赖，确认 PATH 包含 Python 3、pnpm 和插件 CLI。按上文安装辅助程序后，将 `OPENIDEA_HOST` 指向打过补丁的 OpenIDEA 源码目录（默认为 `../openidea-vim-ime-host`），并在插件目录执行以下命令。
 
 ```sh
-export OPENIDEA_HOST="$HOME/Projects/openidea-vim-ime-host"
+export OPENIDEA_HOST="/path/to/patched-openidea"
 scripts/desktop build
 scripts/desktop install
 ~/.local/bin/openidea-vim-ime-dev
