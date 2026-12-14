@@ -1,0 +1,29 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Rust and OpenIDEA 0.1.60
+        run: |
+          rustup target add wasm32-wasip2
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/l0ng-ai/openidea/releases/download/v0.1.60/openidea-plugin-linux-x86_64.gz -o cli.gz
+          echo '53625d2445b8737127d0f80c924d060c8e2700707df0242456b0ae20abf4a809  cli.gz' | sha256sum -c -
+          gzip -dc cli.gz > openidea-plugin
+          chmod +x openidea-plugin
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: scripts/build
+      - name: Exercise isolated installation
+        run: |
+          export OPENIDEA_PLUGINS_DIR="$RUNNER_TEMP/plugins" BINDIR="$RUNNER_TEMP/bin"
+          scripts/local install
+          test -x "$BINDIR/openidea-vim-ime"
+          scripts/local uninstall
+          test ! -L "$BINDIR/openidea-vim-ime"

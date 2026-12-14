@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bin=${BINDIR:-$HOME/.local/bin}
+dest=$bin/openidea-vim-ime
+src=$(realpath -m "${CARGO_TARGET_DIR:-target}/release/openidea-vim-ime")
+owned() { [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; }
+case "${1:-}" in
+  install)
+    [[ -x "$src" ]] || { echo 'Run scripts/build first' >&2; exit 1; }
+    openidea-plugin check
+    mkdir -p "$bin"
+    if ! owned; then
+      ln -s "$src" "$dest"
+      trap 'if owned; then unlink "$dest"; fi' ERR
+    fi
+    openidea-plugin link .
+    ;;
+  uninstall)
+    openidea-plugin unlink .
+    if owned; then unlink "$dest"; fi
+    ;;
+  *) echo 'Usage: scripts/local install|uninstall' >&2; exit 2 ;;
+esac
