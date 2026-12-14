@@ -1,0 +1,13 @@
+id = "upand0wn.vim-ime"
+name = "Vim IME"
+version = "0.1.0"
+description = "Automatic input method switching for OpenIDEA Vim mode."
+authors = ["upand0wn"]
+license = "MIT"
+categories = ["tools"]
+engines.openidea = "^1.23"
+wasm = "dist/plugin.wasm"
+activation = ["on-event:input-mode-changed", "on-event:file-closed", "on-event:editor-focused", "on-event:project-closed"]
+
+[capabilities]
+required = ["events.input", "events", "storage", "process:openidea-vim-ime"]
