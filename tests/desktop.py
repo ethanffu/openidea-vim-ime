@@ -43,7 +43,7 @@ class Desktop(unittest.TestCase):
         helper.symlink_to("/usr/bin/true")
         self.pin = {"path": str(helper), "hash": "a" * 64}
         self.subject = {"kind": "path", "value": str(self.project)}
-        self.grant = {"pluginId": "upand0wn.vim-ime", "confirmed": True,
+        self.grant = {"pluginId": "ethanffu.vim-ime", "confirmed": True,
                       "granted": ["events", "events.input", "storage", "process:openidea-vim-ime"],
                       "binaries": {"process:openidea-vim-ime": self.pin}}
         self.script = self.project / "scripts/desktop"

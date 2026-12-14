@@ -54,7 +54,7 @@ impl Session {
     fn activate(&mut self) {
         self.plugin = VimIme::default();
         self.plugin
-            .activate(&self.host.context("upand0wn.vim-ime"))
+            .activate(&self.host.context("ethanffu.vim-ime"))
             .unwrap();
     }
     fn batch(&mut self, path: &str, events: &[Event]) {

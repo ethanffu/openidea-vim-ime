@@ -72,7 +72,7 @@ def reuse_grant():
     matches = []
     for subject, grant in ledger["grants"]:
         if (subject == {"kind": "path", "value": str(ROOT)}
-                and grant["pluginId"] == "upand0wn.vim-ime" and grant["confirmed"]
+                and grant["pluginId"] == "ethanffu.vim-ime" and grant["confirmed"]
                 and set(grant["granted"]) == CAPS
                 and grant["binaries"]["process:openidea-vim-ime"]["path"] == str(HELPER)):
             matches.append([subject, grant])

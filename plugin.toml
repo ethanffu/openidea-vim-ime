@@ -1,8 +1,8 @@
-id = "upand0wn.vim-ime"
+id = "ethanffu.vim-ime"
 name = "Vim IME"
 version = "0.1.0"
 description = "Automatic input method switching for OpenIDEA Vim mode."
-authors = ["upand0wn"]
+authors = ["ethanffu"]
 license = "MIT"
 categories = ["tools"]
 engines.openidea = "^1.23"

@@ -7,7 +7,7 @@ cargo build --locked --release -p openidea-vim-ime
 cargo build --locked --release --target wasm32-wasip2
 openidea-plugin build
 openidea-plugin check
-package=upand0wn.vim-ime-0.1.0.oiplugin
+package=ethanffu.vim-ime-0.1.0.oiplugin
 archive=openidea-vim-ime-0.1.0-linux-x86_64.tar.gz
 [[ "$(rustc -vV)" == *"host: x86_64-unknown-linux-gnu"* ]] || { echo 'Packaging requires x86_64 Linux (GNU)' >&2; exit 1; }
 if grep -aFq "$HOME/" dist/plugin.wasm "${CARGO_TARGET_DIR:-target}/release/openidea-vim-ime"; then

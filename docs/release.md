@@ -8,16 +8,16 @@ Vim IME 0.1.0 brings per-file Rime ASCII switching to OpenIDEA Vim mode on Linux
 
 ## Build, sign and distribute
 
-1. Use the reviewed source commit in `upand0wn/openidea-vim-ime`, the locked dependencies and the release CLI named in CI. Run the README checks and build on a clean x86-64 GNU/Linux runner. Record glibc requirements with `readelf --version-info target/release/openidea-vim-ime` and test the archive on the target distribution.
+1. Use the reviewed source commit in `ethanffu/openidea-vim-ime`, the locked dependencies and the release CLI named in CI. Run the README checks and build on a clean x86-64 GNU/Linux runner. Record glibc requirements with `readelf --version-info target/release/openidea-vim-ime` and test the archive on the target distribution.
 2. After approval, create one Ed25519 key with `umask 077` and `openidea-plugin keygen "$KEY_FILE"` on a trusted offline machine. Use a new path outside every checkout. Store the seed and an encrypted backup privately. Only the printed 32-byte base64 public key goes into the registry. Never pass the seed on a command line or put it in CI.
 3. Sign the component and verify the exact release files in a separate folder. The native helper runs outside WASM and needs its own checksum. Authenticate the checksum list separately through a trusted release channel. The plugin signature does not cover the helper.
 
 ```sh
 set -eu
-pkg=upand0wn.vim-ime-0.1.0.oiplugin
+pkg=ethanffu.vim-ime-0.1.0.oiplugin
 native=openidea-vim-ime-0.1.0-linux-x86_64.tar.gz
 mkdir dist/signed
-openidea-plugin pack . --key "$KEY_FILE" --publisher upand0wn --out "dist/signed/$pkg"
+openidea-plugin pack . --key "$KEY_FILE" --publisher ethanffu --out "dist/signed/$pkg"
 openidea-plugin check "dist/signed/$pkg"
 cp "dist/$native" dist/signed/
 (cd dist/signed && sha256sum "$pkg" "$native" > SHA256SUMS && sha256sum -c SHA256SUMS)
@@ -33,20 +33,20 @@ Follow [the registry rules](https://github.com/l0ng-ai/openidea-plugins#publishi
 set -eu
 : "${PUBLIC_KEY:?Set the publisher public key}"
 mkdir -p dist/registry/{publishers,plugins}
-cat >dist/registry/publishers/upand0wn.toml <<TOML
-name = "upand0wn"
-owners = ["upand0wn"]
+cat >dist/registry/publishers/ethanffu.toml <<TOML
+name = "ethanffu"
+owners = ["ethanffu"]
 keys = ["$PUBLIC_KEY"]
 revoked-keys = []
 TOML
-pkg=upand0wn.vim-ime-0.1.0.oiplugin
+pkg=ethanffu.vim-ime-0.1.0.oiplugin
 digest=$(sha256sum "dist/signed/$pkg")
-cat >dist/registry/plugins/upand0wn.vim-ime.toml <<TOML
-repository = "https://github.com/upand0wn/openidea-vim-ime"
+cat >dist/registry/plugins/ethanffu.vim-ime.toml <<TOML
+repository = "https://github.com/ethanffu/openidea-vim-ime"
 
 [[versions]]
 version = "0.1.0"
-package = "https://github.com/upand0wn/openidea-vim-ime/releases/download/v0.1.0/$pkg"
+package = "https://github.com/ethanffu/openidea-vim-ime/releases/download/v0.1.0/$pkg"
 sha256 = "${digest%% *}"
 TOML
 ```
@@ -55,9 +55,9 @@ Review both files against current ownership, release metadata and the latest reg
 
 ### Proposed registry PR
 
-**Title** — Add upand0wn and Vim IME 0.1.0
+**Title** — Add ethanffu and Vim IME 0.1.0
 
-**Plugin** — upand0wn.vim-ime · https://github.com/upand0wn/openidea-vim-ime
+**Plugin** — ethanffu.vim-ime · https://github.com/ethanffu/openidea-vim-ime
 
 **What changed** — Register a new MIT-licensed publisher entry and plugin for OpenIDEA Vim users on Niri. Vim IME uses events.input for mode transitions, events for editor and file lifecycle, and storage for per-file preferences. It requires process:openidea-vim-ime because the sandbox cannot talk to Fcitx5. The separately installed helper uses fixed Rime operations and checks foreground ownership. The README documents stock delivery latency.
 
