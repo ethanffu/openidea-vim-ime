@@ -4,7 +4,7 @@
 
 [English](README.md) · [验证记录](docs/validation.md) · [发布流程](docs/release.md)
 
-**0.1.0 实验性开发预览版。**尚未发布正式签名包，也尚未上架 `l0ng-ai/openidea-plugins`。面向 x86-64 Linux、Niri/Wayland、Fcitx5 和 Rime，目标为本地 OpenIDEA 0.1.60（插件 API 1.23）。OpenIDEA 0.1.60 前端通常会将模式事件暂存约 500 毫秒，空闲插件还可能再等两秒（见 [Issue #10150](https://github.com/l0ng-ai/openidea/issues/10150)），按 Esc 后立即输入 `dd` 仍可能被输入法拦截。OpenIDEA 0.1.60 可以加载插件，低延迟宿主修复（[PR #10151](https://github.com/l0ng-ai/openidea/pull/10151)）已合并至上游 `main`（`6f68edcb`），将随后续 Nightly 及正式发行版提供；建议使用包含该修复的 OpenIDEA 版本以获得良好响应。无法保证所有按键都及时生效。
+面向 x86-64 Linux、Niri/Wayland、Fcitx5 和 Rime，适配本地 OpenIDEA（插件 API 1.23+）。OpenIDEA 0.1.60 可以加载插件，但前端通常会将模式事件暂存约 500 毫秒，空闲插件还可能再等两秒（见 [Issue #10150](https://github.com/l0ng-ai/openidea/issues/10150)），按 Esc 后立即输入 `dd` 仍可能被输入法拦截。低延迟宿主修复（[PR #10151](https://github.com/l0ng-ai/openidea/pull/10151)，`6f68edcb`）已随 [`v0.1.61-nightly.20261214`](https://github.com/l0ng-ai/openidea/releases/tag/v0.1.61-nightly.20261214) 及后续 `0.1.61+` 发行版提供；建议使用包含该修复的 OpenIDEA 版本以获得良好响应。无法保证所有按键都及时生效。
 
 ## 行为
 
@@ -28,13 +28,13 @@ scripts/local install
 
 构建在 `dist/` 中生成 WASM、未签名本地包、Linux 辅助程序压缩包和 SHA256SUMS。安装脚本通过官方 CLI 链接源码目录，并将 release 可执行文件符号链接到 `~/.local/bin`。请保留源码和构建目录。确保 OpenIDEA 继承该 PATH、NIRI_SOCKET 和会话总线。打开设置 → 插件，核对链接的插件并仅批准预期的可执行文件。开启设置 → 编辑器 → Vim，选中 Rime，再次聚焦文件以发送模式。无需修改 vimrc 或 Rime。
 
-如果使用独立发行版，在下载目录执行 `sha256sum -c SHA256SUMS`，将可信的辅助程序包解压到空目录，把程序安装为 `~/.local/bin/openidea-vim-ime`，权限 755。从磁盘或市场安装配套的已签名插件。两种安装方式任选一种。
+如果使用已发布的正式发行版，在下载目录执行 `sha256sum -c SHA256SUMS`，将可信的辅助程序包解压到空目录，把程序安装为 `~/.local/bin/openidea-vim-ime`，权限 755（预编译 Linux x86-64 辅助程序需要 `GLIBC_2.34`，并引用 `GLIBC_2.39` 弱符号）。从磁盘或市场安装配套的已签名 `.oiplugin` 插件。两种安装方式任选一种。
 
 **更新**时重新构建两个组件并刷新插件，或同时更换两个发行文件。核对可执行文件变更后的授权。**卸载**链接版时先执行 `scripts/local uninstall`，再移除源码目录。发行版在插件设置中卸载，仅删除自己安装的辅助程序。刷新插件或重启，必要时手动恢复 Rime 状态。
 
 ## 可选高级流程：运行打补丁的 Linux 桌面版
 
-本节仅用于在包含修复的官方发行版发布前，测试带有 `input-mode-changed` 低延迟投递修复的**独立 OpenIDEA 源码目录**（见 [l0ng-ai/openidea#10150](https://github.com/l0ng-ai/openidea/issues/10150)，已通过 [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151) 合并至上游 `main` 提交 `6f68edcb`）。OpenIDEA 0.1.60 仍会存在批处理延迟。按宿主的 Linux 构建要求准备环境，用 pnpm 安装锁定的依赖，确认 PATH 包含 Python 3、pnpm 和插件 CLI。按上文安装辅助程序后，将 `OPENIDEA_HOST` 指向包含 `#10151` 的 OpenIDEA 源码目录（默认为 `../openidea-vim-ime-host`），并在插件目录执行以下命令。
+本节仅用于从源码测试**独立 OpenIDEA 源码目录**（例如调试宿主改动）。常规用户可直接安装已包含 [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151)（`6f68edcb`）的 [`v0.1.61-nightly.20261214`](https://github.com/l0ng-ai/openidea/releases/tag/v0.1.61-nightly.20261214) 或更新发行版。OpenIDEA 0.1.60 仍会存在批处理延迟。按宿主的 Linux 构建要求准备环境，用 pnpm 安装锁定的依赖，确认 PATH 包含 Python 3、pnpm 和插件 CLI。按上文安装辅助程序后，将 `OPENIDEA_HOST` 指向包含 `#10151` 的 OpenIDEA 源码目录（默认为 `../openidea-vim-ime-host`），并在插件目录执行以下命令。
 
 ```sh
 export OPENIDEA_HOST="/path/to/patched-openidea"

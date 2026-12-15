@@ -4,7 +4,7 @@ Automatic input method switching for OpenIDEA Vim mode.
 
 [简体中文](README.zh-CN.md) · [Validation](docs/validation.md) · [Release process](docs/release.md)
 
-**0.1.0, experimental development preview.** Not yet formally released as a signed package or listed in `l0ng-ai/openidea-plugins`. Targets local OpenIDEA 0.1.60 (plugin API 1.23) on x86-64 Linux, Niri/Wayland, Fcitx5 and Rime. OpenIDEA 0.1.60 batches mode events for about 500 ms and may wait another two seconds for idle plugins ([issue #10150](https://github.com/l0ng-ai/openidea/issues/10150)), so fast commands such as Esc followed by `dd` can reach the IME first. OpenIDEA 0.1.60 can load the plugin, while the low-latency host fix ([PR #10151](https://github.com/l0ng-ai/openidea/pull/10151)) is now merged on upstream `main` (`6f68edcb`) and will ship in upcoming OpenIDEA nightly/release builds; using a build containing that fix is strongly recommended for responsiveness. No claim of lossless keystrokes.
+Targets local OpenIDEA (plugin API 1.23+) on x86-64 Linux, Niri/Wayland, Fcitx5 and Rime. OpenIDEA 0.1.60 loads the plugin but batches mode events for about 500 ms and may wait another two seconds for idle plugins ([issue #10150](https://github.com/l0ng-ai/openidea/issues/10150)), so fast commands such as Esc followed by `dd` can reach the IME first. The low-latency host fix ([PR #10151](https://github.com/l0ng-ai/openidea/pull/10151), `6f68edcb`) is available starting in [`v0.1.61-nightly.20261214`](https://github.com/l0ng-ai/openidea/releases/tag/v0.1.61-nightly.20261214) and upcoming `0.1.61+` releases; using a build containing that fix is strongly recommended for responsiveness. No claim of lossless keystrokes.
 
 ## Behavior
 
@@ -28,13 +28,13 @@ scripts/local install
 
 The build creates the WASM, an unsigned local package, a Linux helper archive and SHA256SUMS in `dist/`. Installation links this folder through the official CLI and symlinks the release executable into `~/.local/bin`. Keep the checkout and target directory. Make sure OpenIDEA inherits that PATH, NIRI_SOCKET and the session bus. Open Settings → Plugins, review the linked plugin and approve only the expected executable. Enable Settings → Editor → Vim and select Rime. Refocus a file to publish its mode. No vimrc or Rime changes are needed.
 
-For an independently distributed release, run `sha256sum -c SHA256SUMS` in the download directory, extract the trusted helper archive into an empty folder and install its executable as `~/.local/bin/openidea-vim-ime` (mode 755). Install the matching signed package from disk or the marketplace. Use one installation method at a time.
+For a published release, run `sha256sum -c SHA256SUMS` in the download directory, extract the trusted helper archive into an empty folder and install its executable as `~/.local/bin/openidea-vim-ime` (mode 755; the prebuilt Linux x86-64 helper requires `GLIBC_2.34` and imports `GLIBC_2.39` weak symbols). Install the matching signed `.oiplugin` package from disk or the marketplace. Use one installation method at a time.
 
 **Update** by rebuilding both components and reloading Plugins, or replacing both release artifacts. Review any changed executable pin. **Remove** a linked build with `scripts/local uninstall` before deleting the checkout. For a package, uninstall in Plugins and remove only the helper you installed. Reload Plugins or restart. If needed, toggle Rime back manually.
 
 ## Optional advanced workflow: patched Linux desktop
 
-This workflow is only for testing a **separate OpenIDEA checkout** containing the low-latency `input-mode-changed` delivery fix ([l0ng-ai/openidea#10150](https://github.com/l0ng-ai/openidea/issues/10150), merged in [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151) as `6f68edcb`) before a release including that fix is published. OpenIDEA 0.1.60 still batches mode events. Follow OpenIDEA's Linux build prerequisites, install its locked pnpm dependencies and put Python 3, pnpm and the plugin CLI on PATH. After installing the helper above, point `OPENIDEA_HOST` at an OpenIDEA checkout that includes `#10151` (default: `../openidea-vim-ime-host`) and run from the plugin checkout:
+This workflow is only for testing a **separate OpenIDEA checkout** from source (for example, to debug host changes). Most users can install [`v0.1.61-nightly.20261214`](https://github.com/l0ng-ai/openidea/releases/tag/v0.1.61-nightly.20261214) or a later release that already includes [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151) (`6f68edcb`). OpenIDEA 0.1.60 still batches mode events. Follow OpenIDEA's Linux build prerequisites, install its locked pnpm dependencies and put Python 3, pnpm and the plugin CLI on PATH. After installing the helper above, point `OPENIDEA_HOST` at an OpenIDEA checkout that includes `#10151` (default: `../openidea-vim-ime-host`) and run from the plugin checkout:
 
 ```sh
 export OPENIDEA_HOST="/path/to/patched-openidea"

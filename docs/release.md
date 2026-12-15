@@ -1,10 +1,10 @@
 # Release runbook for v0.1.0
 
-The `v0.1.0` release and `openidea-plugins` registry pull request are still drafts; the upstream host bug report and merged fix PR are linked below. Local packages are unsigned. Obtain separate authorization for signing keys, repositories, forks, pushes, tags, uploads, releases, issues, comments, PRs and merges. Do not publish before the desktop checks in [validation.md](validation.md) pass.
+Local `scripts/build` packages are unsigned. Obtain separate authorization for signing keys, repositories, forks, pushes, tags, uploads, releases, issues, comments, PRs and merges. Verify the desktop checks in [validation.md](validation.md) before publishing.
 
 ## Release notes
 
-Vim IME 0.1.0 brings per-file Rime ASCII switching to OpenIDEA Vim mode on Linux with Niri. Install the matching x86-64 helper before enabling the plugin. It leaves Hangul alone. OpenIDEA 0.1.60 supports the component but batches input events. Allow time after Esc or use a host containing the low-latency fix. See the README for the focus race and remote project restrictions.
+Vim IME 0.1.0 brings per-file Rime ASCII switching to OpenIDEA Vim mode on Linux with Niri. Install the matching x86-64 helper (`GLIBC_2.34` required, `GLIBC_2.39` weak symbols) before enabling the plugin. It leaves Hangul alone. OpenIDEA 0.1.60 loads the component (plugin API 1.23) but batches input events; use [`v0.1.61-nightly.20261214`](https://github.com/l0ng-ai/openidea/releases/tag/v0.1.61-nightly.20261214) or a later build containing the low-latency fix ([l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151)) for responsive mode switching. See the README for the focus race and remote project restrictions.
 
 ## Build, sign and distribute
 
@@ -69,6 +69,6 @@ Attach the final signed digest, CLI output, CI link and verified desktop results
 ## Independent OpenIDEA follow-up
 
 - Bug issue: [l0ng-ai/openidea#10150](https://github.com/l0ng-ai/openidea/issues/10150) (closed) — Vim input-mode events arrive after subsequent commands due to event batching
-- Host fix PR: [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151) (merged into `main` as `6f68edcb`) — `fix(plugins): deliver Vim mode changes without waiting for event batches`
+- Host fix PR: [l0ng-ai/openidea#10151](https://github.com/l0ng-ai/openidea/pull/10151) (merged into `main` as `6f68edcb`, shipped starting in [`v0.1.61-nightly.20261214`](https://github.com/l0ng-ai/openidea/releases/tag/v0.1.61-nightly.20261214)) — `fix(plugins): deliver Vim mode changes without waiting for event batches`
 
 A new API for focus identity or ordering remains a separate feature request that would need upstream acceptance and a `planned` label. Do not reopen [#2085](https://github.com/l0ng-ai/openidea/issues/2085) as a new API request.
